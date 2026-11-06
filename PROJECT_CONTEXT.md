@@ -1,43 +1,36 @@
 # M-PAY — Project Context
 
-## 1. Project Information
-Project: M-PAY — Simulated E-Wallet with Multi-Factor Authentication
-Purpose: Research, implement and evaluate password-based authentication combined with TOTP in a simulated financial application.
-Scope: Educational project using fictional balances only; no real payments or banking integrations.
+## Project
+M-PAY — simulated e-wallet with password + TOTP multi-factor authentication.
+Purpose: research and security experiments; no real money, payments, or third-party payment integrations.
 
-## 2. Main Objectives
-- Registration and password login with Argon2id hashes.
-- TOTP enrollment, verification, and secure secret storage.
-- Secure authenticated sessions and step-up authorization for transfers.
-- Simulated wallets, atomic ledger transactions, audit logs.
-- Controlled security experiments and reporting.
+## Approved Architecture — Revised 2026-11-06
+- Frontend: HTML5, CSS3, vanilla JavaScript written in this repository. No React, UI framework, CDN, npm, or external service APIs.
+- Backend: Python FastAPI (self-hosted application with our own routes and business logic).
+- Database: SQLite + SQLAlchemy.
+- Backend serves frontend files from the same origin, avoiding cross-origin auth complexity.
+- Environment: Windows 10, Python 3.11+, VS Code, GitHub.
+- Tests: Pytest.
 
-## 3. Technology Stack — Approved 2026-11-06
-Frontend: React + Vite
-Backend: Python FastAPI
-Database: SQLite + SQLAlchemy
-Testing: Pytest, frontend build validation
-Environment: Windows 10, VS Code, GitHub
+Framework clarification: FastAPI and SQLAlchemy are open-source libraries installed locally, not external hosted APIs. We write authentication, wallet and transfer logic, rather than delegating to payment/authentication SaaS.
 
-## 4. Security Architecture
-- Never use plaintext passwords or fake authentication.
-- Enforce MFA server-side before full session authentication.
-- Argon2id for passwords; encrypt TOTP secrets with a deployment secret held outside Git.
-- Rate-limit password and OTP verification; protect against TOTP replay.
-- Use HTTPS in deployment, secure HttpOnly SameSite cookies and CSRF protection for state-changing browser requests.
-- Financial amounts stored as integer minor units; use atomic database transactions and idempotency for transfers.
-- Ledger entries and authorization checks are mandatory before enabling money movement.
-- Audit actions without logging passwords, OTP codes, TOTP secrets or session tokens.
-- No real funds, banking services or financial credentials.
+## Security Requirements
+- Argon2id password hashing, encryption of TOTP secrets, no secrets in Git.
+- No login-only frontend checks; MFA must be enforced server-side before authenticated session.
+- Strict rate limiting and OTP replay resistance.
+- HTTPS deployment, HttpOnly Secure SameSite cookies, CSRF protection for unsafe requests.
+- No session token or OTP values in audit logs.
+- Store simulated monetary amounts as integer units; atomic transfers and double-entry ledger with idempotency.
+- Bind sensitive transaction step-up MFA to confirmed transaction content.
 
-## 5. Development Phases
-Sprint 1: frontend/backend scaffold, health API and database connection only. Authentication forms must remain disabled until backend authentication is secure.
-Sprint 2: registration, password verification, TOTP enrollment and challenge, secure sessions.
-Sprint 3: simulated wallet and ledger transfers with transaction-bound step-up authorization.
-Sprint 4: security monitoring, testing and demonstration.
+## Sprints
+1. Foundation: FastAPI serving static HTML/CSS/JS, health endpoint, DB engine configuration, disabled auth forms and tests.
+2. Argon2id password auth, TOTP QR enrollment and verification, secure sessions.
+3. Simulated wallet, double-entry ledger and transaction-bound MFA.
+4. Security logging, testing, experimental attack scenarios and report.
 
-## 6. Collaboration
-ChatGPT Web: architecture, security design and review.
-Codex VS Code: coding, debugging, tests.
-GitHub: shared source code, version tracking and review through pull requests.
-Read AGENTS.md and TASKS.md before implementing features.
+## Collaboration
+ChatGPT Web: architecture and security review.
+Codex VS Code: debugging, implementation and tests.
+GitHub: shared code and pull request reviews.
+Read AGENTS.md and TASKS.md before new work.
