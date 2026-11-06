@@ -1,0 +1,1 @@
+"""M-PAY backend application."""
