@@ -1,50 +1,35 @@
 # M-PAY — Ví điện tử mô phỏng tích hợp MFA
 
-M-PAY là dự án chuyên đề An toàn hệ thống: nghiên cứu và triển khai xác thực mật khẩu + TOTP cho website ví điện tử mô phỏng. **Không giao dịch bằng tiền thật.**
+Nghiên cứu và triển khai xác thực mật khẩu + TOTP trong ứng dụng ví điện tử mô phỏng **không dùng tiền thật**.
 
-## Công nghệ
-- React + Vite (frontend)
-- Python FastAPI (backend)
-- SQLite + SQLAlchemy (database)
-- Sprint tiếp theo: Argon2id, TOTP, session bảo mật
+## Kiến trúc
+- Frontend **tự xây dựng bằng HTML/CSS/JavaScript thuần**, không React, npm, CDN hay API dịch vụ bên ngoài.
+- Backend **tự triển khai trên Python FastAPI**, dùng SQLite + SQLAlchemy.
+- FastAPI phục vụ cả API và frontend trên cùng địa chỉ.
+- Các chức năng đăng ký, đăng nhập, OTP và giao dịch chưa có ở Sprint 1.
 
-## Yêu cầu
-- Windows 10, PowerShell, Python 3.11+ và Node.js LTS (có npm).
+**Lưu ý:** FastAPI/SQLAlchemy là thư viện Python cài trên máy, không phải API đám mây; ứng dụng vẫn cần cài dependencies từ pip.
 
-## Chạy backend
-Từ thư mục gốc repository:
+## Chạy trên Windows 10
+Yêu cầu Python 3.11+ và Git. Mở PowerShell trong thư mục dự án:
 
 ```powershell
 cd backend
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
+python -m pytest -q
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Mở http://127.0.0.1:8000/api/health và http://127.0.0.1:8000/docs.
+Mở:
+- Giao diện M-PAY: http://127.0.0.1:8000/
+- Kiểm tra API: http://127.0.0.1:8000/api/health
+- API docs: http://127.0.0.1:8000/docs
 
-Chạy test backend từ `backend` sau khi cài dependencies:
+Không cần cài Node.js, npm, React hoặc chạy terminal frontend riêng.
 
-```powershell
-python -m pytest -q
-```
+## Bảo mật & phạm vi
+Biểu mẫu đăng nhập/đăng ký đang bị vô hiệu hóa cho đến khi có xác thực thật ở backend. Không sử dụng mật khẩu thật hoặc dữ liệu tài chính thật. Không commit `.env`, secrets hoặc database.
 
-## Chạy frontend
-Mở terminal PowerShell thứ hai, từ thư mục gốc repository:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Mở http://localhost:5173. Xác minh build: `npm run build`.
-
-## Giới hạn Sprint 1
-Giao diện đăng nhập/đăng ký chỉ là bản dựng UI, nút submit bị khóa. Backend chưa có endpoint auth và chưa có chức năng chuyển tiền. Không sử dụng dữ liệu cá nhân, mật khẩu hay tiền thật.
-
-## Cấu hình và bảo mật
-Có thể sao chép `.env.example` thành `.env` theo môi trường khi cần. Không commit `.env` hay dữ liệu thật. Với bước tiếp theo, authentication và quản lý phiên phải được kiểm tra phía backend, không chỉ ẩn/hiện ở giao diện.
-
-Xem thêm [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [TASKS.md](TASKS.md) và [AGENTS.md](AGENTS.md).
+Xem [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [TASKS.md](TASKS.md) và [AGENTS.md](AGENTS.md).
