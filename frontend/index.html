@@ -1,13 +1,55 @@
 <!doctype html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f766e" />
-    <title>M-PAY | Ví điện tử mô phỏng</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="M-PAY — ví điện tử mô phỏng, nghiên cứu bảo mật xác thực đa yếu tố.">
+  <title>M-PAY | Ví điện tử mô phỏng</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero" aria-label="Giới thiệu M-PAY">
+      <div class="brand"><span class="brand-icon">M</span> M-PAY</div>
+      <div class="hero-content">
+        <div class="tag">BẢO MẬT TÀI KHOẢN VỚI MFA</div>
+        <h1>Ví điện tử an toàn, giao dịch an tâm.</h1>
+        <p>Quản lý số dư và chuyển tiền mô phỏng. M-PAY tích hợp xác thực đa yếu tố TOTP để bảo vệ tài khoản và giao dịch.</p>
+        <div class="features">
+          <span>✓ Xác thực đa yếu tố</span>
+          <span>✓ Nhật ký bảo mật</span>
+          <span>✓ Giao dịch mô phỏng</span>
+        </div>
+      </div>
+      <div class="hero-foot">M-PAY • Dự án nghiên cứu và thực nghiệm bảo mật</div>
+    </section>
+    <section class="auth-section" aria-label="Đăng nhập và đăng ký">
+      <div class="auth-card">
+        <div class="eyebrow">CHÀO MỪNG ĐẾN VỚI M-PAY</div>
+        <h2 id="auth-title">Đăng nhập tài khoản</h2>
+        <p class="muted" id="auth-description">Quản lý ví mô phỏng của bạn.</p>
+        <div class="tabs" role="group" aria-label="Hình thức truy cập">
+          <button type="button" class="active" id="login-tab" aria-pressed="true">Đăng nhập</button>
+          <button type="button" id="register-tab" aria-pressed="false">Đăng ký</button>
+        </div>
+        <form id="auth-form" autocomplete="on">
+          <label id="name-field" hidden>Họ và tên
+            <input type="text" id="full-name" name="name" autocomplete="name" placeholder="Nguyễn Văn A" disabled required>
+          </label>
+          <label>Email
+            <input type="email" name="email" autocomplete="email" placeholder="email@example.com" required>
+          </label>
+          <label>Mật khẩu
+            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Nhập mật khẩu" minlength="12" required>
+          </label>
+          <button type="submit" class="submit" disabled id="submit-button">Đăng nhập — sắp ra mắt</button>
+        </form>
+        <p class="notice" role="status">Đây là giao diện Sprint 1. Chức năng xác thực chưa được triển khai và biểu mẫu chưa thể gửi.</p>
+        <div class="disclaimer">Chỉ sử dụng dữ liệu giả lập • Không nạp tiền thật</div>
+      </div>
+    </section>
+  </main>
+</body>
 </html>
