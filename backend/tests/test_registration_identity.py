@@ -76,7 +76,7 @@ def test_v1_migration_preserves_legacy_users_sessions_and_login(tmp_path):
     migrated = create_app({"TESTING": True, "DATABASE": database})
     with migrated.app_context():
         db = get_db()
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
         user = db.execute("SELECT * FROM users").fetchone()
         assert tuple(user)[:6] == original
         assert user["phone"] is None

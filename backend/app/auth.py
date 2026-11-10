@@ -4,7 +4,6 @@ from hashlib import sha256
 import hmac
 import re
 import secrets
-import sqlite3
 import unicodedata
 from uuid import uuid4
 
@@ -15,12 +14,7 @@ from .db import get_db, transaction
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 LOGIN_FAILURE = "Email hoặc mật khẩu không hợp lệ."
-REGISTER_MESSAGE = "Đăng ký thành công. Bạn có thể đăng nhập."
-REGISTER_CONFLICT = "Email đã được sử dụng."
-PASSWORD_MIN_LENGTH = 7
-PASSWORD_MAX_LENGTH = 128
-PASSWORD_ERROR = "Mật khẩu phải có từ 7 đến 128 ký tự và không chứa ký tự NUL."
-PASSWORD_COMPLEXITY_ERROR = "Mật khẩu phải có chữ hoa, chữ số (0–9) và ký tự đặc biệt."
+REGISTER_MESSAGE = "Yêu cầu đăng ký đã được xử lý. Nếu thông tin hợp lệ và chưa được sử dụng, bạn có thể đăng nhập."
 EMAIL_PATTERN = re.compile(
     r"[a-z0-9!#$%&'*+/=?^_`{|}~.-]{1,64}@"
     r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", re.ASCII
@@ -39,34 +33,13 @@ def error(message, status):
     return jsonify(message=message), status
 
 
-def valid_password(value, minimum=PASSWORD_MIN_LENGTH):
-    """Count Unicode code points, without trimming/normalizing or truncation."""
-    return (
-        isinstance(value, str)
-        and minimum <= len(value) <= PASSWORD_MAX_LENGTH
-        and "\x00" not in value
-        # JSON can carry lone UTF-16 surrogates, which cannot be hashed as UTF-8.
-        and not any(0xD800 <= ord(char) <= 0xDFFF for char in value)
-    )
-
-
-def registration_password_error(value):
-    if not valid_password(value):
-        return PASSWORD_ERROR
-    if not (any(unicodedata.category(char) == "Lu" for char in value)
-            and any("0" <= char <= "9" for char in value)
-            and any(unicodedata.category(char)[0] in {"P", "S"} for char in value)):
-        return PASSWORD_COMPLEXITY_ERROR
-    return ""
-
-
 def normalize_email(value):
     if not isinstance(value, str):
         raise ValueError("Email không hợp lệ.")
     email = value.strip().lower()
     local = email.split("@", 1)[0]
     if len(email) > 254 or not EMAIL_PATTERN.fullmatch(email) or local.startswith(".") or local.endswith(".") or ".." in local:
-        raise ValueError("Email không hợp lệ. Vui lòng sử dụng địa chỉ email dạng ASCII.")
+        raise ValueError("Email không hợp lệ.")
     return email
 
 
@@ -217,21 +190,18 @@ def register():
         email = normalize_email(fields.get("email"))
         name = normalize_name(fields.get("display_name"))
         password = fields.get("password")
-        password_error = registration_password_error(password)
-        if password_error:
-            raise ValueError(password_error)
+        if not isinstance(password, str) or not 7 <= len(password) <= 128 or "\x00" in password:
+            raise ValueError("Mật khẩu phải có từ 7 đến 128 ký tự và không chứa ký tự NUL.")
     except ValueError as exc:
         return error(str(exc), 400)
+    # Hash even duplicate requests to avoid a fast account-existence branch.
     password_hash = current_app.extensions["password_hasher"].hash(password)
-    try:
-        with transaction() as db:
-            db.execute("INSERT INTO users (id, email, display_name, password_hash) VALUES (?, ?, ?, ?)",
-                       (uuid4().hex, email, name, password_hash))
-    except sqlite3.IntegrityError as exc:
-        if exc.sqlite_errorcode == sqlite3.SQLITE_CONSTRAINT_UNIQUE:
-            return error(REGISTER_CONFLICT, 409)
-        raise
-    return jsonify(message=REGISTER_MESSAGE), 201
+    with transaction() as db:
+        db.execute("INSERT INTO users (id, email, display_name, password_hash) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO NOTHING",
+                   (uuid4().hex, email, name, password_hash))
+    # Identical status/body for new and existing addresses. Registration never
+    # logs a requester into an existing account or replaces its password.
+    return jsonify(message=REGISTER_MESSAGE), 202
 
 
 @bp.post("/login")
@@ -251,7 +221,7 @@ def login():
     if limited is not None:
         return limited
     password = fields.get("password")
-    if not valid_password(password, minimum=1):
+    if not isinstance(password, str) or not 1 <= len(password) <= 128 or "\x00" in password:
         return error(LOGIN_FAILURE, 401)
     user = get_db().execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     hasher = current_app.extensions["password_hasher"]

@@ -2798,3 +2798,25 @@ dialog::backdrop { background:#102e5d5c; backdrop-filter:blur(4px); }
   .auth-form-wrap h1 { font-size:25px; }
   .auth-form-wrap .forgot-row { flex-wrap:wrap; gap:9px; }
 }
+
+/* Authenticator enrollment and the second login step share the existing UI. */
+.mfa-enrollment-qr {
+  display:block;
+  width:240px;
+  max-width:100%;
+  aspect-ratio:1;
+  margin:20px auto;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#fff;
+}
+.mfa-enrollment-qr:not([src]) { display:none; }
+.otp-input {
+  text-align:center;
+  font-size:25px;
+  letter-spacing:.3em;
+  font-variant-numeric:tabular-nums;
+}
+.otp-input::placeholder { letter-spacing:.3em; }
+[id^="mfa-"][aria-busy="true"] { cursor:progress; }

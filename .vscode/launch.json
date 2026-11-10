@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "M-PAY: Flask (F5)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+      "module": "flask",
+      "cwd": "${workspaceFolder}/backend",
+      "args": [
+        "--app",
+        "app:create_app",
+        "--no-debug",
+        "run",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5000",
+        "--no-reload"
+      ],
+      "env": {
+        "MPAY_TOTP_KEY_FILE": "${env:LOCALAPPDATA}/MPAY/secrets/totp.key",
+        "PYTHONUNBUFFERED": "1"
+      },
+      "console": "integratedTerminal",
+      "redirectOutput": true,
+      "justMyCode": true,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "Running on\\s+(http://127\\.0\\.0\\.1:5000)",
+        "uriFormat": "%s"
+      }
+    }
+  ]
+}

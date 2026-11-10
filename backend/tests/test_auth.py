@@ -234,10 +234,10 @@ def test_schema_setup_is_idempotent_and_stores_no_finances(app, client):
     assert runner.invoke(args=["init-db"]).exit_code == 0
     assert runner.invoke(args=["init-db"]).exit_code == 0
     with app.app_context():
-        assert get_db().execute("PRAGMA user_version").fetchone()[0] == 2
+        assert get_db().execute("PRAGMA user_version").fetchone()[0] == 3
         assert get_db().execute("SELECT count(*) FROM users").fetchone()[0] == 1
         tables = {row[0] for row in get_db().execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert tables == {"users", "auth_sessions", "rate_limits"}
+        assert tables == {"users", "auth_sessions", "rate_limits", "user_totp", "totp_enrollments", "mfa_challenges"}
 
 
 def test_newer_schema_is_refused_without_data_loss(app, client):

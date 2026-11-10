@@ -19,7 +19,7 @@ authentication combined with TOTP.
 ## 3. Technology Stack
 Backend: Python Flask, serving frontend and authentication API from one origin
 Frontend: HTML5, CSS3 and vanilla JavaScript (approved frontend scope)
-Database: SQLite, authentication schema version 2
+Database: SQLite, authentication schema version 3
 Version Control: Git and GitHub
 Development Environment: Windows 10, VS Code
 
@@ -33,6 +33,43 @@ Development Environment: Windows 10, VS Code
 - Authentication event logging.
 
 ## 5. Architecture Decisions
+### Real TOTP MFA — Sprint 3, approved 2026-11-10
+
+- Extend the existing Flask/SQLite authentication rather than replacing it.
+- Add atomic schema 2→3 migration, preserving legacy users, hashes, sessions,
+  rate counters and historical phone data. Keep financial features simulated.
+- Use PyOTP SHA-1 / six digits / 30 seconds, a ±1-step clock window, CSPRNG
+  secrets and server-generated enrollment QR images without external services.
+- Encrypt secrets using AES-256-GCM with per-encryption random nonces and
+  user-bound associated data. Load a persistent key outside the repository and
+  database; never silently generate a replacement or bypass MFA on key errors.
+- Store pending enrollment separately from active TOTP. Password-verified MFA
+  challenges remain anonymous sessions until OTP verification succeeds.
+- Bind enrollment/challenges to session and account authentication version.
+  Check versions under the SQLite write lock when issuing sessions; consume
+  accepted time steps and challenges atomically to prevent concurrent replay.
+- Enabling/disabling MFA rotates the current session/CSRF, increments the
+  account authentication version and revokes prior sessions and challenges.
+- Keep the existing interface; replace MFA illustration with enrollment,
+  OTP login and real server status. Keep secrets/OTP/tokens out of web storage,
+  URLs, logs and Git. Do not change password policy or add payment APIs.
+- Enrollment and login challenges expire after five minutes; OTP must be six
+  ASCII digits. Setup re-verifies the password; disable requires the password
+  plus a fresh, unused OTP. Rate limits persist across challenges and workers.
+- Production configuration requires MPAY_TOTP_KEY_FILE (32 raw bytes) outside
+  the repository and database directory. A one-time helper creates a protected,
+  exclusive key file. Never overwrite or silently regenerate an existing key.
+- Startup authenticates stored active/pending ciphertext with the configured
+  key; failure stops startup without downgrading MFA or deleting credentials.
+- No recovery codes or lost-authenticator reset in this sprint. Wallet APIs,
+  transfers, top-ups and the receive-money QR remain demonstrations.
+- Validation: 147 pytest cases passed, one POSIX permission check skipped on
+  Windows; Chrome password/MFA and wallet interaction regressions passed.
+  Enrollment/OTP forms fit 320–1440 px. Physical Google/Microsoft Authenticator
+  scanning and production HTTPS/WSGI deployment have not been verified.
+- Runtime schema 2→3 migration was preceded by a SQLite backup and preserved
+  all 10 users, 7 sessions and 13 rate counters, with integrity/FK checks passing.
+
 ### Reference-based visual refresh — 2026-11-06
 
 - User approved a blue/white/lime interface based on the supplied wallet reference,
@@ -44,7 +81,7 @@ Development Environment: Windows 10, VS Code
   and only one bottom text login/register switch.
 - No backend, schema, financial data, dependencies or external service changes.
 
-### Password authentication sprint — 2026-11-06
+### Password authentication sprint — 2026-11-06 (MFA scope superseded above)
 
 Approved scope: add Flask/SQLite password authentication to the existing
 frontend without redesigning it. Do not implement TOTP or persist finances.

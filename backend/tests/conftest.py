@@ -1,6 +1,18 @@
+import secrets
+
 import pytest
 
 from app import create_app
+
+
+@pytest.fixture(autouse=True)
+def totp_key_file(tmp_path_factory, monkeypatch):
+    # Each test gets a disposable key outside the repository and live instance.
+    key_file = tmp_path_factory.mktemp("totp-key") / "totp.key"
+    key_file.write_bytes(secrets.token_bytes(32))
+    key_file.chmod(0o600)
+    monkeypatch.setenv("MPAY_TOTP_KEY_FILE", str(key_file))
+    return key_file
 
 
 @pytest.fixture

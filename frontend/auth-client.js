@@ -1,4 +1,4 @@
-/* Same-origin password authentication. No tokens or passwords in web storage. */
+/* Same-origin authentication. Sensitive data stays out of browser storage. */
 window.MPAY_AUTH = (() => {
   'use strict';
   let csrfToken = '';
@@ -28,6 +28,7 @@ window.MPAY_AUTH = (() => {
       if (response.status === 401 || response.status === 403) csrfToken = '';
       const error = new Error(payload.message || 'Máy chủ không thể xử lý yêu cầu.');
       error.status = response.status;
+      error.retryAfter = response.headers.get('Retry-After');
       throw error;
     }
     if (payload.csrf_token) csrfToken = payload.csrf_token;
@@ -46,6 +47,13 @@ window.MPAY_AUTH = (() => {
     },
     register: fields => request('/api/auth/register', 'POST', fields),
     login: fields => request('/api/auth/login', 'POST', fields),
+    mfaStatus: () => request('/api/auth/mfa/status'),
+    mfaChallenge: () => request('/api/auth/mfa/challenge'),
+    mfaSetup: fields => request('/api/auth/mfa/setup', 'POST', fields),
+    mfaConfirm: fields => request('/api/auth/mfa/confirm', 'POST', fields),
+    mfaVerify: fields => request('/api/auth/mfa/verify', 'POST', fields),
+    mfaDisable: fields => request('/api/auth/mfa/disable', 'POST', fields),
+    mfaCancel: () => request('/api/auth/mfa/cancel', 'POST', {}),
     async logout() { await request('/api/auth/logout', 'POST', {}); csrfToken = ''; }
   };
 })();

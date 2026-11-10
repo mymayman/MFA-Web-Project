@@ -47,17 +47,44 @@
 - [x] Verify auth/password regressions, personal QR, wallet actions, CSV, MFA illustration, reset and logout in Chrome
 - [x] Rename Tổng quan to Trang chủ; show outgoing amounts in red and darken gray-blue UI text by approximately 30%; verify desktop/mobile rendering
 
+## Sprint 3 — Real TOTP MFA — Completed 2026-11-10
+- [x] Review and approve additive schema 3, external-key encryption and anonymous MFA challenges
+- [x] Implement PyOTP SHA-1 / 6 digits / 30 seconds with server-generated Authenticator enrollment QR
+- [x] Encrypt active and pending secrets using AES-256-GCM with user-bound AAD and an external persistent key
+- [x] Add one-time protected key creation; refuse missing/invalid/wrong keys without downgrading MFA
+- [x] Add atomic, idempotent schema 1→2→3 migration preserving users, hashes, historical phone data, sessions and counters
+- [x] Implement setup, confirm, verify, status, disable, challenge status and cancellation APIs with CSRF
+- [x] Keep pending sessions anonymous; rotate session/CSRF only after OTP succeeds
+- [x] Enforce challenge expiry, account/IP/challenge limits, reauthentication and atomic OTP replay prevention
+- [x] Revoke prior sessions/challenges when MFA changes; prevent concurrent password-login bypass with auth_version
+- [x] Replace browser-only MFA and hardcoded OTP; retain wallet UI and all financial simulations
+- [x] Pass 147 pytest tests; skip 1 Unix permission test on Windows
+- [x] Pass Chrome password regressions and MFA enrollment/login/reload/disable/route guard checks
+- [x] Verify enrollment QR and OTP forms at 320/390/768/1440 px without horizontal overflow
+- [x] Verify demo top-up, transfer, balance, history filters/search/details/CSV, receive QR and reset preserving MFA
+- [x] Back up and migrate runtime SQLite 2→3; preserve all 10 users, 7 sessions and 13 rate counters; pass integrity/FK checks
+- [x] Verify live Flask on port 5000 serves current assets and rejects unauthenticated protected APIs
+- [x] Update README.md and PROJECT_CONTEXT.md with configuration, security decisions and remaining limitations
+
+## VS Code F5 Launch — Completed 2026-11-11
+- [x] Add .vscode/launch.json using backend/.venv/Scripts/python.exe and Flask app:create_app from backend
+- [x] Reuse the external MFA key path without storing key material or enabling the Werkzeug debugger/reloader
+- [x] Validate JSON, installed debugpy configuration fields, interpreter and browser URL without starting the factory or accessing SQLite
+
 ## Pending
-- [ ] Implement TOTP enrollment
-- [ ] Implement TOTP verification
 - [ ] Implement security logging
 - [ ] Perform security testing
+- [ ] Verify QR enrollment with Google Authenticator and Microsoft Authenticator on physical devices
+- [ ] Design recovery codes and a secure lost-authenticator recovery process
+- [ ] Validate production HTTPS/WSGI and trusted proxy configuration
 - [ ] Prepare project demonstration
 
 ## Current Task
-Password authentication sprint complete. Review the Flask/SQLite integration
-and run it locally using README.md. TOTP and financial persistence are outside
-this sprint; the existing wallet and MFA illustration remain browser-only demos.
+Sprint 3 complete: registration/password authentication and real TOTP MFA use
+Flask/SQLite schema 3. Read README.md for persistent external-key configuration.
+Wallet balances, transfers, top-ups, transaction history and receive-money QR
+remain browser-only demonstrations; financial persistence is outside scope.
+Physical Authenticator compatibility and production deployment are not yet verified.
 
 ## Notes
 Update this file after completing each task.

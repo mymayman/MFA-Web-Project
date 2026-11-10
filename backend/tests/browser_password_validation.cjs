@@ -2,9 +2,14 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { randomBytes } = require('node:crypto');
 const assert = require('node:assert/strict');
 // Run from the repository root; all accounts and SQLite files are temporary.
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'mpay-auth-qa-'));
+fs.mkdirSync(path.join(temp, 'keys'));
+fs.mkdirSync(path.join(temp, 'database'));
+const keyFile = path.join(temp, 'keys', 'totp.key');
+fs.writeFileSync(keyFile, randomBytes(32), {flag: 'wx', mode: 0o600});
 const project = process.cwd();
 const pythonCode = "import sys;from app import create_app;from werkzeug.serving import make_server;app=create_app({'DATABASE':sys.argv[1]});server=make_server('127.0.0.1',0,app,threaded=True);print('PORT='+str(server.server_port),flush=True);server.serve_forever()";
 let chrome, server, session, seq = 0, buffer = '';
@@ -40,7 +45,7 @@ async function waitFor(expression) {
 async function route(hash, selector) { await run(`location.hash=${JSON.stringify(hash)}`); await pause(150); if (selector) await waitFor(`!!document.querySelector(${JSON.stringify(selector)})`); }
 (async () => {
  try {
-  server = spawn(path.join(project, 'backend/.venv/Scripts/python.exe'), ['-u', '-c', pythonCode, path.join(temp, 'browser-test.sqlite3')], { cwd: path.join(project, 'backend'), stdio: ['ignore','pipe','pipe'], windowsHide: true });
+  server = spawn(path.join(project, 'backend/.venv/Scripts/python.exe'), ['-u', '-c', pythonCode, path.join(temp, 'database', 'browser-test.sqlite3')], { cwd: path.join(project, 'backend'), env: {...process.env, MPAY_TOTP_KEY_FILE: keyFile}, stdio: ['ignore','pipe','pipe'], windowsHide: true });
   const port = await new Promise((resolve, reject) => {
     let output = '';
     const timer = setTimeout(() => reject(new Error('Flask startup timeout')), 15000);
