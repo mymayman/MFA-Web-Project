@@ -71,6 +71,15 @@
 - [x] Reuse the external MFA key path without storing key material or enabling the Werkzeug debugger/reloader
 - [x] Validate JSON, installed debugpy configuration fields, interpreter and browser URL without starting the factory or accessing SQLite
 
+## CSRF HTTP 500 Diagnosis — 2026-11-11
+- [x] Reproduce GET /api/auth/csrf HTTP 500 with Flask test client and a temporary schema 3 database; identify auth.py:97 inserting six values into eight auth_sessions columns
+- [x] Inspect runtime SQLite metadata read-only: schema 3, integrity and foreign-key checks pass; all 6 temporary-database migration tests pass
+- [x] Confirm existing valid sessions return 200, replacement sessions fail, and rate limiting returns 429; report the explicit-column INSERT proposal without changing application source or runtime data
+- [x] Fix explicit-column session INSERTs and reconcile auth.py with the existing MFA helpers, transaction arguments, account-version checks and anonymous login challenge flow
+- [x] Restore registration validation/status behavior and allow CSRF-protected logout of pending MFA challenges
+- [x] Pass 152 pytest cases (1 Windows/POSIX skip), including 5 new CSRF regression cases; pass both Chrome password and MFA suites on temporary databases
+- [x] Back up runtime SQLite, restart the verified stale Flask process on port 5000 with the existing external key, verify live CSRF 200/login rejection 401/CSRF rejection 403, and confirm users, MFA credentials and prior sessions are preserved
+
 ## Pending
 - [ ] Implement security logging
 - [ ] Perform security testing
