@@ -170,12 +170,6 @@ ChatGPT Web:
 - Security analysis
 - Technical review
 
-Codex:
-- Code implementation
-- Debugging
-- Testing
-- Documentation updates
-
 GitHub:
 - Source code storage
 - Version history
